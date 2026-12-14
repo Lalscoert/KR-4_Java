@@ -1,0 +1,76 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+title Диаграмма классов системы бронирования
+
+class Booking {
+    - id : String
+    - roomId : String
+    - start : LocalDateTime
+    - end : LocalDateTime
+    --
+    + Booking(id, roomId, start, end)
+    + getId() : String
+    + getRoomId() : String
+    + getStart() : LocalDateTime
+    + getEnd() : LocalDateTime
+    + duration() : Duration
+}
+
+class BookingRepository {
+    - bookings : List<Booking>
+    --
+    + save(booking : Booking) : void
+    + findByRoom(roomId : String) : List<Booking>
+}
+
+class BookingService {
+    - {static} MIN_DURATION : Duration
+    - {static} MAX_DURATION : Duration
+    - {static} DEFAULT_BUFFER : Duration
+    - repository : BookingRepository
+    - buffer : Duration
+    --
+    + BookingService(repository)
+    + BookingService(repository, buffer)
+    + book(roomId, start, end, clockNow) : Booking
+    + isAvailable(roomId, start, end, clockNow) : boolean
+    - validate(roomId, start, end, clockNow) : void
+    - overlaps(booking, start, end) : boolean
+    - conflicts(booking, start, end) : boolean
+    - findConflict(roomId, start, end) : Booking
+}
+
+class Main {
+    - {static} FORMAT : DateTimeFormatter
+    + {static} main(args : String[]) : void
+}
+
+class SelfCheck {
+    - {static} passed : int
+    - {static} failed : int
+    + {static} main(args : String[]) : void
+    - {static} check(name, condition) : void
+    - {static} expectError(name, action) : void
+}
+
+BookingService o-- "1" BookingRepository
+BookingRepository o-- "0..*" Booking
+BookingService ..> Booking : создает
+
+Main ..> BookingService
+Main ..> BookingRepository
+Main ..> Booking
+
+SelfCheck ..> BookingService
+SelfCheck ..> BookingRepository
+SelfCheck ..> Booking
+
+note right of BookingService
+    Минимум: 15 минут
+    Максимум: 8 часов
+    Вариант 3: буфер 20 минут
+end note
+
+@enduml

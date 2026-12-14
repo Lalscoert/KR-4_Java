@@ -1,0 +1,100 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title Диаграмма классов системы уведомлений
+
+enum ChannelType {
+    EMAIL
+    SMS
+    INTERNAL
+    PUSH
+}
+
+class NotificationRequest <<record>> {
+    - type : ChannelType
+    - recipient : String
+    - message : String
+    - fallbackRecipient : String
+}
+
+class NotificationResult <<record>> {
+    - success : boolean
+    - channel : ChannelType
+    - description : String
+}
+
+interface NotificationChannel {
+    + supports(request : NotificationRequest) : boolean
+    + send(request : NotificationRequest) : NotificationResult
+}
+
+class EmailChannel {
+    + supports(request) : boolean
+    + send(request) : NotificationResult
+}
+
+class SmsChannel {
+    + supports(request) : boolean
+    + send(request) : NotificationResult
+}
+
+class InternalChannel {
+    + supports(request) : boolean
+    + send(request) : NotificationResult
+}
+
+class PushChannel {
+    + supports(request) : boolean
+    + send(request) : NotificationResult
+}
+
+class ChannelFactory {
+    - channels : Map
+    + register(type, creator) : void
+    + get(type : ChannelType) : NotificationChannel
+}
+
+class NotificationService {
+    - {static} FALLBACK_MAX_LENGTH : int = 20
+    - factory : ChannelFactory
+    + NotificationService(factory : ChannelFactory)
+    + notify(request) : NotificationResult
+}
+
+class Main {
+    + {static} main(args : String[]) : void
+}
+
+class SelfCheck {
+    - {static} passed : int
+    - {static} failed : int
+    + {static} main(args : String[]) : void
+    - {static} check(...) : void
+    - {static} verify(name, condition) : void
+}
+
+EmailChannel ..|> NotificationChannel
+SmsChannel ..|> NotificationChannel
+InternalChannel ..|> NotificationChannel
+PushChannel ..|> NotificationChannel
+
+NotificationService --> ChannelFactory
+NotificationService ..> NotificationChannel
+NotificationService ..> NotificationRequest
+NotificationService ..> NotificationResult
+
+ChannelFactory ..> NotificationChannel : создает
+ChannelFactory ..> ChannelType
+
+NotificationChannel ..> NotificationRequest
+NotificationChannel ..> NotificationResult
+
+NotificationRequest --> ChannelType
+NotificationResult --> ChannelType
+
+Main ..> NotificationService
+Main ..> ChannelFactory
+SelfCheck ..> NotificationService
+SelfCheck ..> ChannelFactory
+
+@enduml

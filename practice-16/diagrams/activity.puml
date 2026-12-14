@@ -1,0 +1,33 @@
+@startuml
+skinparam shadowing false
+title Параллельная обработка документов
+start
+:Получить список документов;
+if (Список существует?) then (да)
+  :A1. Для каждой позиции создать Callable;\nпометить повтор ID по порядку входа;
+  :Создать фиксированный пул (1..8);
+  :Отправить все Callable через submit;\nсохранить Future в порядке входа;
+  while (Есть необработанные Future?) is (да)
+    :Вызвать Future.get();
+    if (Ожидание прервано?) then (да)
+      :shutdownNow; восстановить флаг прерывания;
+      :shutdown в finally; передать исключение;
+      stop
+    else (нет)
+      if (ExecutionException?) then (да)
+        :Записать причину ошибки по номеру документа;
+      else (нет)
+        :Атомарно увеличить successCount;
+        if (Длина >= 20?) then (да)
+          :Атомарно увеличить longDocumentCount;
+        endif
+      endif
+    endif
+  endwhile (нет)
+  :shutdown в finally;
+  :Вернуть BatchResult;
+else (нет)
+  :IllegalArgumentException;
+endif
+stop
+@enduml

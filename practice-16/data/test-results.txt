@@ -1,0 +1,32 @@
+[PASS] pool 0
+[PASS] pool 9
+[PASS] missing processor
+[PASS] negative delay
+[PASS] null list
+[PASS] pool 1
+[PASS] pool 8
+[PASS] empty list
+[PASS] length 19
+[PASS] length 20
+[PASS] length 21
+[PASS] empty content
+[PASS] blank content
+[PASS] null content
+[PASS] null document
+[PASS] null id
+[PASS] invalid id
+[PASS] empty id
+[PASS] success after failure
+[PASS] separate errors
+[PASS] duplicate rule
+[PASS] failed documents excluded from aggregate
+[PASS] sequential equals parallel
+[PASS] repeated batch
+[PASS] large batch
+[PASS] concurrent counters
+[PASS] concurrent error map
+
+=== RESULTS ===
+Passed: 27
+Failed: 0
+Total: 27

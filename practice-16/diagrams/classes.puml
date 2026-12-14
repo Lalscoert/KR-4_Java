@@ -1,0 +1,76 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class Document <<record>> {
+  - id : String
+  - content : String
+  + id() : String
+  + content() : String
+}
+class ProcessingResult <<record>> {
+  - documentId : String
+  - length : int
+  + documentId() : String
+  + length() : int
+}
+class DocumentProcessor {
+  - delayMillis : long
+  + DocumentProcessor(delayMillis : long)
+  + process(document : Document) : ProcessingResult
+}
+class BatchProcessor {
+  - poolSize : int
+  - processor : DocumentProcessor
+  + BatchProcessor(poolSize : int, processor : DocumentProcessor)
+  + processAll(documents : List<Document>) : BatchResult
+  + processSequential(documents : List<Document>) : BatchResult
+  - createTasks(documents : List<Document>) : List<Callable<ProcessingResult>>
+  - describe(error : Throwable) : String
+}
+class BatchResult {
+  - {static} LONG_DOCUMENT_LENGTH : int = 20
+  - successCount : AtomicInteger
+  - longDocumentCount : AtomicInteger
+  - errors : ConcurrentMap<Integer, String>
+  + registerSuccess(result : ProcessingResult) : void
+  + registerError(position : int, error : String) : void
+  + getSuccessCount() : int
+  + getLongDocumentCount() : int
+  + getErrorCount() : int
+  + getErrors() : Map<Integer, String>
+}
+class Main {
+  + {static} main(args : String[]) : void
+  - {static} print(mode, result, elapsedMs) : void
+}
+class SelfCheck {
+  - {static} passed : int
+  - {static} failed : int
+  + {static} main(args : String[]) : void
+  - {static} check(name, condition) : void
+  - {static} expectIllegal(name, action) : void
+}
+interface "SelfCheck.CheckedAction" as CheckedAction {
+  + run() : void
+}
+class ExecutorService <<library>>
+BatchProcessor --> DocumentProcessor
+BatchProcessor ..> ExecutorService : local pool
+BatchProcessor ..> BatchResult : returns
+BatchProcessor ..> Document
+BatchProcessor ..> ProcessingResult
+DocumentProcessor ..> Document
+DocumentProcessor ..> ProcessingResult
+BatchResult ..> ProcessingResult
+Main ..> BatchProcessor
+Main ..> DocumentProcessor
+Main ..> Document
+Main ..> BatchResult
+SelfCheck ..> BatchProcessor
+SelfCheck ..> DocumentProcessor
+SelfCheck ..> BatchResult
+SelfCheck ..> Document
+SelfCheck ..> ProcessingResult
+SelfCheck ..> ExecutorService
+SelfCheck +-- CheckedAction
+@enduml

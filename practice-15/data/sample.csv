@@ -1,0 +1,14 @@
+type;recipient;message;fallbackRecipient;success;resultChannel
+EMAIL;user@mail.ru;Привет;;true;EMAIL
+SMS;+79991234567;Привет;;true;SMS
+INTERNAL;student_11;Привет;;true;INTERNAL
+PUSH;device_token123;Привет;;true;PUSH
+EMAIL;bad;Привет;;false;EMAIL
+SMS;123;Привет;;false;SMS
+INTERNAL;ab;Привет;;false;INTERNAL
+INTERNAL;abc;Привет;;true;INTERNAL
+EMAIL;bad;1234567890123456789;student_11;true;INTERNAL
+EMAIL;bad;12345678901234567890;student_11;true;INTERNAL
+EMAIL;bad;123456789012345678901;student_11;false;EMAIL
+EMAIL;bad;Привет;!;false;EMAIL
+EMAIL;user@mail.ru;;student_11;false;

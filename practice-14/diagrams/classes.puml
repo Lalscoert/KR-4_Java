@@ -1,0 +1,78 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+title Диаграмма классов калькулятора премии
+
+class EmployeePerformance {
+    - salary : double
+    - kpiPercent : double
+    - rating : int
+    - years : int
+    --
+    + EmployeePerformance(salary, kpiPercent, rating, years)
+    + getSalary() : double
+    + getKpiPercent() : double
+    + getRating() : int
+    + getYears() : int
+}
+
+class BonusCalculator {
+    - {static} KPI_THRESHOLD : double = 80
+    - {static} EXPERIENCE_THRESHOLD : int = 5
+    - {static} MAX_BONUS_RATE : double = 0.20
+    --
+    + calculate(employee : EmployeePerformance) : double
+    - getBaseRate(rating : int) : double
+    - validate(employee : EmployeePerformance) : void
+}
+
+class BonusCalculatorTest {
+    - calculator : BonusCalculator
+    - {static} DELTA : double
+    --
+    ~ kpiBelowThreshold() : void
+    ~ kpiExactly80() : void
+    ~ kpiAboveThreshold() : void
+    ~ experienceFourYears() : void
+    ~ experienceFiveYears() : void
+    ~ maximumBonus() : void
+    ~ zeroSalary() : void
+    ~ negativeSalary() : void
+    ~ negativeKpi() : void
+    ~ excessiveKpi() : void
+    ~ negativeExperience() : void
+    ~ ratingBelowMinimum() : void
+    ~ ratingAboveMaximum() : void
+    ~ missingEmployee() : void
+    ~ invalidSalaryNaN() : void
+    ~ infiniteKpi() : void
+    ~ bonusByRating(rating, expected) : void
+}
+
+class Main {
+    + {static} main(args : String[]) : void
+}
+
+class SelfCheck {
+    + {static} main(args : String[]) : void
+    - {static} check(name, actual, expected) : void
+}
+
+BonusCalculator ..> EmployeePerformance : использует
+BonusCalculatorTest --> BonusCalculator : тестирует
+BonusCalculatorTest ..> EmployeePerformance
+
+Main ..> BonusCalculator
+Main ..> EmployeePerformance
+
+SelfCheck ..> BonusCalculator
+SelfCheck ..> EmployeePerformance
+
+note right of BonusCalculator
+    Вариант №3
+    Максимальная премия:
+    20% от оклада
+end note
+
+@enduml

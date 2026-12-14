@@ -1,0 +1,17 @@
+Pool size (1..8): Document count (0 = demo): 
+=== Sequential ===
+Success: 6
+Errors: 2
+Long documents: 3
+Document #3: Empty content
+Document #8: Duplicate document ID
+Time: 908 ms
+
+=== Parallel ===
+Success: 6
+Errors: 2
+Long documents: 3
+Document #3: Empty content
+Document #8: Duplicate document ID
+Time: 306 ms
+Results match: true

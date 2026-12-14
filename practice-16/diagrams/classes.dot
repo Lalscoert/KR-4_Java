@@ -1,0 +1,21 @@
+digraph Classes {
+ graph [rankdir=TB, bgcolor="white", pad=.25, nodesep=.35, ranksep=.55, labelloc=t, label="Диаграмма классов пакетной обработки", fontname="DejaVu Sans", fontsize=18];
+ node [shape=record, style=filled, fillcolor="#f8fafc", color="#64748b", fontname="DejaVu Sans", fontsize=10];
+ edge [fontname="DejaVu Sans", fontsize=9, color="#475569", style=dashed, arrowhead=vee];
+ Main [label="{Main|+ main(args : String[]) : void\l- print(mode, result, elapsedMs) : void\l}"];
+ SelfCheck [label="{SelfCheck|- passed : int\l- failed : int\l|+ main(args : String[]) : void\l- check(name, condition) : void\l- expectIllegal(name, action) : void\l}"];
+ CheckedAction [label="{«interface» SelfCheck.CheckedAction|+ run() : void\l}"];
+ BatchProcessor [fillcolor="#dbeafe", label="{BatchProcessor|- poolSize : int\l- processor : DocumentProcessor\l|+ BatchProcessor(poolSize, processor)\l+ processAll(documents : List\<Document\>) : BatchResult\l+ processSequential(documents : List\<Document\>) : BatchResult\l- createTasks(documents) : List\<Callable\<ProcessingResult\>\>\l- describe(error : Throwable) : String\l}"];
+ DocumentProcessor [label="{DocumentProcessor|- delayMillis : long\l|+ DocumentProcessor(delayMillis : long)\l+ process(document : Document) : ProcessingResult\l}"];
+ BatchResult [fillcolor="#dcfce7", label="{BatchResult|- LONG_DOCUMENT_LENGTH : int = 20\l- successCount : AtomicInteger\l- longDocumentCount : AtomicInteger\l- errors : ConcurrentMap\<Integer, String\>\l|+ registerSuccess(result : ProcessingResult) : void\l+ registerError(position : int, error : String) : void\l+ getSuccessCount() : int\l+ getLongDocumentCount() : int\l+ getErrorCount() : int\l+ getErrors() : Map\<Integer, String\>\l}"];
+ Document [label="{«record» Document|- id : String\l- content : String\l|+ id() : String\l+ content() : String\l}"];
+ ProcessingResult [label="{«record» ProcessingResult|- documentId : String\l- length : int\l|+ documentId() : String\l+ length() : int\l}"];
+ ExecutorService [label="«library» ExecutorService"];
+ {rank=same; Main; SelfCheck}
+ {rank=same; DocumentProcessor; BatchResult; ExecutorService}
+ {rank=same; Document; ProcessingResult}
+ Main->BatchProcessor; Main->DocumentProcessor; Main->Document; Main->BatchResult;
+ SelfCheck->BatchProcessor; SelfCheck->CheckedAction [style=solid, arrowhead=none, label="nested"]; SelfCheck->DocumentProcessor; SelfCheck->BatchResult; SelfCheck->Document; SelfCheck->ProcessingResult; SelfCheck->ExecutorService;
+ BatchProcessor->DocumentProcessor [style=solid]; BatchProcessor->BatchResult [label="returns"]; BatchProcessor->ExecutorService [label="local pool"]; BatchProcessor->Document; BatchProcessor->ProcessingResult;
+ DocumentProcessor->Document; DocumentProcessor->ProcessingResult; BatchResult->ProcessingResult;
+}

@@ -1,0 +1,30 @@
+digraph Activity {
+ graph [rankdir=TB, bgcolor="white", pad=.25, labelloc=t, label="Параллельная обработка документов", fontname="DejaVu Sans", fontsize=18];
+ node [shape=box, style="rounded,filled", fillcolor="#f1f5f9", color="#64748b", fontname="DejaVu Sans", fontsize=11, margin=".15,.10"];
+ edge [fontname="DejaVu Sans", fontsize=10, color="#475569"];
+ start [shape=circle, label="", width=.22, fixedsize=true, style=filled, fillcolor="#334155"];
+ input [label="Получить список документов"];
+ valid [shape=diamond, label="Список существует?", fillcolor="#fef3c7"];
+ invalid [label="IllegalArgumentException", fillcolor="#fee2e2"];
+ tasks [label="A1. Создать Callable для каждой позиции\nПометить повтор ID по порядку входа"];
+ pool [label="Создать фиксированный пул (1..8)"];
+ submit [label="Отправить все Callable через submit\nСохранить Future в порядке входа"];
+ more [shape=diamond, label="Есть ещё Future?", fillcolor="#fef3c7"];
+ get [label="Вызвать Future.get()"];
+ interrupted [shape=diamond, label="Ожидание прервано?", fillcolor="#fef3c7"];
+ cancel [label="shutdownNow; восстановить флаг\nshutdown в finally; передать исключение", fillcolor="#fee2e2"];
+ error [shape=diamond, label="ExecutionException?", fillcolor="#fef3c7"];
+ register [label="Записать ошибку по номеру документа", fillcolor="#fee2e2"];
+ success [label="Атомарно увеличить successCount", fillcolor="#dcfce7"];
+ length [shape=diamond, label="Длина ≥ 20?", fillcolor="#fef3c7"];
+ aggregate [label="Атомарно увеличить longDocumentCount", fillcolor="#dcfce7"];
+ shutdown [label="shutdown в finally"];
+ result [label="Вернуть BatchResult"];
+ finish [shape=doublecircle, label="", width=.25, fixedsize=true, style=filled, fillcolor="#334155"];
+ start->input->valid; valid->tasks [label="да"]; valid->invalid [label="нет"]; invalid->finish;
+ tasks->pool->submit->more; more->get [label="да"]; more->shutdown [label="нет"];
+ get->interrupted; interrupted->cancel [label="да"]; cancel->finish; interrupted->error [label="нет"];
+ error->register [label="да"]; error->success [label="нет"]; register->more [constraint=false];
+ success->length; length->aggregate [label="да"]; length->more [label="нет", constraint=false]; aggregate->more [constraint=false];
+ shutdown->result->finish;
+}

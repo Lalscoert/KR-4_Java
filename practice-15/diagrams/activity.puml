@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+title Алгоритм отправки уведомления
+
+start
+:Получить NotificationRequest;
+
+:A1. Проверить наличие запроса,
+типа канала и непустого сообщения;
+
+if (Запрос корректен?) then (да)
+
+    :Получить канал через ChannelFactory;
+
+    if (Канал зарегистрирован?) then (да)
+
+        if (supports(request)?) then (да)
+            :Вызвать send(request);
+        else (нет)
+
+            if (Канал не INTERNAL,
+            длина сообщения <= 20,
+            резервный логин непустой?) then (да)
+
+                :Создать резервный запрос INTERNAL;
+                :Получить резервный канал;
+
+                if (Канал зарегистрирован?) then (да)
+                    if (supports(fallback)?) then (да)
+                        :Вызвать send(fallback);
+                    else (нет)
+                        :Ошибка адресата;
+                    endif
+                else (нет)
+                    :Ошибка резервного канала;
+                endif
+
+            else (нет)
+                :Ошибка адресата;
+            endif
+        endif
+
+    else (нет)
+        :Ошибка неизвестного канала;
+    endif
+
+else (нет)
+    :Ошибка входных данных;
+endif
+
+:Вернуть NotificationResult;
+stop
+@enduml
